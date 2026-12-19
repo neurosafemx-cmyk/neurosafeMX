@@ -352,10 +352,13 @@ const HUB_DATA = {
     stateId: "gua",
     city: "León, Guanajuato",
     region: "Cobertura Bajío y Centro del país",
-    role: "Presidente del Consejo",
+    role: "Presidente del Consejo de Administración",
     doctor: "Dr. Eleazar Reynaldo Olvera Meza",
+    initials: "EO",
+    photo: "assets/images/equipo/dr-eleazar-olvera.jpg",
+    specialty: "Médico especialista en Medicina de Rehabilitación, experto en el área de la neurofisiología clínica",
     summary:
-      "Médico especialista en neurofisiología clínica. Coordina atención intraoperatoria y estudios de electrodiagnóstico desde León hacia hospitales del Bajío y centro de México.",
+      "Coordina atención intraoperatoria y estudios de electrodiagnóstico desde León hacia hospitales del Bajío y centro de México.",
     cta: "Coordinar en León",
     routes: ["guadalajara-leon", "leon-merida"]
   },
@@ -363,10 +366,13 @@ const HUB_DATA = {
     stateId: "jal",
     city: "Guadalajara, Jalisco",
     region: "Cobertura Occidente del país",
-    role: "Secretario del Consejo",
+    role: "Secretario del Consejo de Administración",
     doctor: "Dr. Abraham Sprague Castro",
+    initials: "AS",
+    photo: "assets/images/equipo/dr-abraham-sprague.jpg",
+    specialty: "Médico especialista en Medicina de Rehabilitación, experto en el área de la neurofisiología clínica",
     summary:
-      "Médico especialista en neurofisiología clínica. Encabeza la cobertura quirúrgica y de electrodiagnóstico en Guadalajara y la región occidente de México.",
+      "Encabeza la cobertura quirúrgica y de electrodiagnóstico en Guadalajara y la región occidente de México.",
     cta: "Coordinar en Guadalajara",
     routes: ["guadalajara-leon", "guadalajara-merida"]
   },
@@ -374,10 +380,13 @@ const HUB_DATA = {
     stateId: "yuc",
     city: "Mérida, Yucatán",
     region: "Oficinas matriz · Península, Sureste y cobertura nacional",
-    role: "Tesorero del Consejo",
+    role: "Tesorero del Consejo de Administración",
     doctor: "Dr. Roberto Carlos Pech Argüelles",
+    initials: "RP",
+    photo: "assets/images/equipo/dr-roberto-pech.jpg",
+    specialty: "Médico especialista en Medicina de Rehabilitación, experto en el área de la neurofisiología clínica",
     summary:
-      "Médico especialista en neurofisiología clínica en las oficinas matriz de Neurosafe (Calle 33-A #472 / 472-F, Centro, 97000 Mérida, Yuc.). Coordina procedimientos en Yucatán y traslados en toda la República.",
+      "Responsable en las oficinas matriz de Neurosafe (Calle 33-A #472 / 472-F, Centro, 97000 Mérida, Yuc.). Coordina procedimientos en Yucatán y traslados en toda la República.",
     cta: "Coordinar en Mérida",
     routes: ["leon-merida", "guadalajara-merida"]
   }
@@ -388,12 +397,14 @@ const hubCityEl = document.getElementById("hub-city");
 const hubRegionEl = document.getElementById("hub-region");
 const hubRoleEl = document.getElementById("hub-role");
 const hubDoctorEl = document.getElementById("hub-doctor");
+const hubSpecialtyEl = document.getElementById("hub-specialty");
+const hubAvatarEl = document.getElementById("hub-avatar");
 const hubSummaryEl = document.getElementById("hub-summary");
 const hubCtaEl = document.getElementById("hub-cta");
 
 const mapNodes = Array.from(document.querySelectorAll(".map-node[data-hub]"));
 const mapStates = Array.from(document.querySelectorAll(".map-land-hub[data-state]"));
-const founderCards = Array.from(document.querySelectorAll(".founder-card[data-hub]"));
+const directorCards = Array.from(document.querySelectorAll(".director-card[data-hub]"));
 const conductionLines = Array.from(document.querySelectorAll(".conduction-line[data-route]"));
 let hubSwitchTimer = 0;
 
@@ -402,6 +413,24 @@ function applyHubContent(data) {
   if (hubRegionEl) hubRegionEl.textContent = data.region;
   if (hubRoleEl) hubRoleEl.textContent = data.role;
   if (hubDoctorEl) hubDoctorEl.textContent = data.doctor;
+  if (hubSpecialtyEl) hubSpecialtyEl.textContent = data.specialty;
+  if (hubAvatarEl) {
+    if (data.photo) {
+      const img = document.createElement("img");
+      img.src = data.photo;
+      img.alt = data.doctor;
+      img.width = 864;
+      img.height = 1152;
+      img.loading = "lazy";
+      hubAvatarEl.replaceChildren(img);
+    } else {
+      const monogram = document.createElement("span");
+      monogram.className = "hub-monogram";
+      monogram.setAttribute("aria-hidden", "true");
+      monogram.textContent = data.initials;
+      hubAvatarEl.replaceChildren(monogram);
+    }
+  }
   if (hubSummaryEl) hubSummaryEl.textContent = data.summary;
   if (hubCtaEl) {
     hubCtaEl.textContent = data.cta;
@@ -423,7 +452,7 @@ function selectHub(hubKey, shouldAnnounce = true, instant = false) {
     state.classList.toggle("is-active-state", state.dataset.state === data.stateId);
   }
 
-  for (const card of founderCards) {
+  for (const card of directorCards) {
     const active = card.dataset.hub === hubKey;
     card.classList.toggle("is-active", active);
     card.setAttribute("aria-pressed", String(active));
@@ -451,7 +480,7 @@ function selectHub(hubKey, shouldAnnounce = true, instant = false) {
   }
 }
 
-for (const card of founderCards) {
+for (const card of directorCards) {
   card.addEventListener("click", (event) => {
     // Sin transición en activación por teclado (detail === 0)
     selectHub(card.dataset.hub || "leon", true, event.detail === 0);
@@ -514,24 +543,117 @@ for (const btn of document.querySelectorAll("[data-copy]")) {
 }
 
 /* ==========================================================================
-   5. Diálogo nativo de coordinación quirúrgica
+   5. Diálogo nativo de coordinación quirúrgica (WhatsApp, Correo, Copiar)
    ========================================================================== */
+
+const WHATSAPP_NUMBER = "529991678579";
+const CONTACT_EMAIL = "administracion@neurosafemx.com";
 
 const contactDialog = document.getElementById("dialog-contacto");
 const closeDialogBtn = document.getElementById("close-dialog");
 const contactForm = document.getElementById("contact-form");
 const formFeedback = document.getElementById("form-feedback");
+const sendWhatsappBtn = document.getElementById("send-whatsapp-btn");
 const copyRequestBtn = document.getElementById("copy-request-btn");
 const cityInput = document.getElementById("field-city");
+const serviceInput = document.getElementById("field-service");
+const contactField = document.getElementById("field-contact");
+
+function isValidEmailOrPhone(raw) {
+  const value = raw.trim();
+  if (!value) return false;
+  if (value.includes("@")) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 10 && digits.length <= 15;
+}
+
+function setFormFeedback(message, { isError = false, links = [] } = {}) {
+  if (!formFeedback) return;
+  formFeedback.classList.toggle("is-error", isError);
+  formFeedback.replaceChildren();
+
+  const text = document.createElement("p");
+  text.textContent = message;
+  formFeedback.appendChild(text);
+
+  if (links.length > 0) {
+    const linkRow = document.createElement("div");
+    linkRow.className = "form-feedback-links";
+    for (const item of links) {
+      if (item.href) {
+        const a = document.createElement("a");
+        a.href = item.href;
+        a.textContent = item.label;
+        if (item.external) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        linkRow.appendChild(a);
+      } else if (item.onClick) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = item.label;
+        b.addEventListener("click", item.onClick);
+        linkRow.appendChild(b);
+      }
+    }
+    formFeedback.appendChild(linkRow);
+  }
+
+  formFeedback.hidden = false;
+}
+
+function clearFormFeedback() {
+  if (!formFeedback) return;
+  formFeedback.hidden = true;
+  formFeedback.classList.remove("is-error");
+  formFeedback.replaceChildren();
+}
+
+function buildRequestParts() {
+  if (!contactForm) return null;
+  const data = new FormData(contactForm);
+  const name = String(data.get("name") || "").trim();
+  const city = String(data.get("city") || "").trim();
+  const contact = String(data.get("contact") || "").trim();
+  const hospital = String(data.get("hospital") || "").trim();
+  const date = String(data.get("date") || "").trim();
+  const service = String(data.get("service") || "Monitoreo intraoperatorio").trim();
+  const notes = String(data.get("notes") || "").trim();
+
+  const lines = [
+    "Solicitud de coordinación (Neurosafe)",
+    `Médico o coordinador: ${name}`,
+    `Ciudad: ${city}`,
+    `Contacto: ${contact}`,
+    hospital ? `Hospital o institución: ${hospital}` : null,
+    date ? `Fecha tentativa: ${date}` : null,
+    `Servicio: ${service}`,
+    notes ? `Notas: ${notes}` : null
+  ].filter(Boolean);
+
+  const subject = `Coordinación: ${service}${city ? ` (${city})` : ""}`;
+  const body = lines.join("\n");
+
+  return {
+    subject,
+    body,
+    mailtoUrl: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    gmailUrl: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(body)}`
+  };
+}
 
 if (contactDialog) {
   for (const trigger of document.querySelectorAll("[data-open-contact]")) {
     trigger.addEventListener("click", () => {
       const presetCity = trigger.getAttribute("data-city");
-      if (cityInput && presetCity) {
-        cityInput.value = presetCity;
-      }
-      if (formFeedback) formFeedback.textContent = "";
+      const presetService = trigger.getAttribute("data-service");
+      if (cityInput && presetCity) cityInput.value = presetCity;
+      if (serviceInput && presetService) serviceInput.value = presetService;
+      clearFormFeedback();
       if (typeof contactDialog.showModal === "function") {
         contactDialog.showModal();
       } else {
@@ -554,54 +676,226 @@ if (contactDialog) {
   }
 }
 
-function buildRequestSummary() {
-  if (!contactForm) return "";
-  const data = new FormData(contactForm);
-  return [
-    "Solicitud de coordinación — Neurosafe",
-    `Médico o coordinador: ${String(data.get("name") || "").trim()}`,
-    `Hospital o institución: ${String(data.get("hospital") || "").trim()}`,
-    `Ciudad: ${String(data.get("city") || "").trim()}`,
-    `Contacto: ${String(data.get("contact") || "").trim()}`,
-    `Tipo de servicio: ${String(data.get("service") || "").trim()}`,
-    `Notas: ${String(data.get("notes") || "Sin notas adicionales").trim()}`
-  ].join("\n");
-}
-
 if (contactForm && formFeedback) {
-  contactForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!contactForm.reportValidity()) return;
+  const fields = Array.from(contactForm.querySelectorAll("input, select, textarea"));
+  const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+  const dirtyState = new WeakMap();
+  const flagged = new WeakSet();
+  const announced = new WeakSet();
+  let errorAnnounceTimer = 0;
+  let lastAnnouncedField = null;
 
-    const service = String(new FormData(contactForm).get("service") || "Neuromonitoreo");
-    const city = String(new FormData(contactForm).get("city") || "");
-    const subject = `Coordinación ${service}${city ? ` — ${city}` : ""}`;
-    const body = buildRequestSummary();
+  const linkError = (el, shown) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute("aria-describedby") || "")
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length > 0) el.setAttribute("aria-describedby", ids.join(" "));
+    else el.removeAttribute("aria-describedby");
+  };
 
-    const mailtoUrl = `mailto:administracion@neurosafemx.com?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
+  const applyCustomRules = (el) => {
+    if (el === contactField) {
+      const value = el.value.trim();
+      if (!value) {
+        el.setCustomValidity("Ingrese un teléfono de al menos 10 dígitos o un correo válido.");
+      } else if (!isValidEmailOrPhone(value)) {
+        el.setCustomValidity("Ingrese un teléfono de al menos 10 dígitos o un correo válido.");
+      } else {
+        el.setCustomValidity("");
+      }
+    } else if (el.required && !el.value.trim()) {
+      el.setCustomValidity("Este campo es obligatorio.");
+    } else {
+      el.setCustomValidity("");
+    }
+  };
 
-    formFeedback.textContent =
-      "Abriendo borrador de correo para administracion@neurosafemx.com.";
-    announce("Abriendo borrador de correo para coordinación con Neurosafe.");
-    window.location.href = mailtoUrl;
+  const syncFieldAria = (el, shouldAnnounce = false) => {
+    if (!el.matches?.("input, select, textarea")) return;
+    applyCustomRules(el);
+    const invalid =
+      el.classList.contains("user-invalid-fallback") ||
+      (supportsUserInvalid && el.matches(":user-invalid"));
+
+    if (invalid) {
+      el.setAttribute("aria-invalid", "true");
+      linkError(el, true);
+      flagged.add(el);
+      if (shouldAnnounce && !announced.has(el) && el.dataset.error) {
+        const errorNode = document.getElementById(el.dataset.error);
+        if (errorNode) {
+          announced.add(el);
+          lastAnnouncedField = el;
+          window.clearTimeout(errorAnnounceTimer);
+          errorAnnounceTimer = window.setTimeout(() => {
+            announce(errorNode.textContent || "Revise este campo.");
+          }, 500);
+        }
+      }
+    } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+      el.setAttribute("aria-invalid", "false");
+      linkError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+      if (lastAnnouncedField === el) {
+        window.clearTimeout(errorAnnounceTimer);
+        lastAnnouncedField = null;
+      }
+    }
+  };
+
+  const validateBeforeAction = () => {
+    let firstInvalid = null;
+    for (const el of fields) {
+      applyCustomRules(el);
+      if (!el.checkValidity()) {
+        dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
+        el.classList.add("user-invalid-fallback");
+        el.classList.remove("user-valid-fallback");
+        announced.add(el);
+        syncFieldAria(el, false);
+        if (!firstInvalid) firstInvalid = el;
+      } else {
+        el.classList.remove("user-invalid-fallback");
+        if (el.required && el.value.trim()) el.classList.add("user-valid-fallback");
+        syncFieldAria(el, false);
+      }
+    }
+
+    if (firstInvalid) {
+      setFormFeedback(
+        "Complete los 3 campos marcados con * para continuar.",
+        { isError: true }
+      );
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  };
+
+  for (const el of fields) {
+    applyCustomRules(el);
+    el.setAttribute("aria-invalid", "false");
+  }
+
+  contactForm.addEventListener("blur", (event) => {
+    const el = event.target;
+    if (!el.matches?.("input, select, textarea")) return;
+    applyCustomRules(el);
+    if (!supportsUserInvalid) {
+      const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+      state.hasBlurred = true;
+      dirtyState.set(el, state);
+      if (state.hasInteracted) {
+        const valid = el.validity.valid;
+        el.classList.toggle("user-invalid-fallback", !valid);
+        el.classList.toggle("user-valid-fallback", valid && el.required && Boolean(el.value.trim()));
+      }
+    }
+    syncFieldAria(el, true);
+  }, true);
+
+  contactForm.addEventListener("input", (event) => {
+    const el = event.target;
+    if (!el.matches?.("input, select, textarea")) return;
+    applyCustomRules(el);
+    if (el.classList.contains("user-invalid-fallback") && el.validity.valid) {
+      el.classList.remove("user-invalid-fallback");
+      if (el.required && el.value.trim()) el.classList.add("user-valid-fallback");
+    } else if (!supportsUserInvalid) {
+      const state = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+      state.hasInteracted = true;
+      dirtyState.set(el, state);
+      if (state.hasBlurred) {
+        const valid = el.validity.valid;
+        el.classList.toggle("user-invalid-fallback", !valid);
+        el.classList.toggle("user-valid-fallback", valid && el.required && Boolean(el.value.trim()));
+      }
+    }
+    syncFieldAria(el, false);
+    if (formFeedback.classList.contains("is-error")) {
+      clearFormFeedback();
+    }
   });
 
-  copyRequestBtn?.addEventListener("click", async () => {
-    if (!contactForm.reportValidity()) return;
-    const summary = buildRequestSummary();
+  contactForm.addEventListener("invalid", (event) => {
+    announced.add(event.target);
+    syncFieldAria(event.target, false);
+  }, true);
+
+  const handleCopySummary = async () => {
+    if (!validateBeforeAction()) return;
+    const parts = buildRequestParts();
+    if (!parts) return;
     try {
-      await copyText(summary);
-      formFeedback.textContent =
-        "Solicitud copiada al portapapeles. Puede enviarla por correo o WhatsApp al +52 999 167 8579.";
+      await copyText(parts.body);
+      setFormFeedback(
+        "Solicitud copiada al portapapeles. Puede pegarla en su correo o en WhatsApp al +52 999 167 8579.",
+        {
+          links: [
+            { label: "Abrir WhatsApp", href: parts.whatsappUrl, external: true },
+            { label: "Abrir Gmail web", href: parts.gmailUrl, external: true }
+          ]
+        }
+      );
       showToast("Solicitud copiada al portapapeles");
       announce("Solicitud de coordinación copiada al portapapeles.");
     } catch {
-      formFeedback.textContent =
-        "No fue posible copiar automáticamente; utilice el borrador de correo.";
+      setFormFeedback(
+        "No fue posible copiar automáticamente. Puede enviarla directamente por WhatsApp o Gmail web.",
+        {
+          isError: true,
+          links: [
+            { label: "Abrir WhatsApp", href: parts.whatsappUrl, external: true },
+            { label: "Abrir Gmail web", href: parts.gmailUrl, external: true }
+          ]
+        }
+      );
     }
+  };
+
+  sendWhatsappBtn?.addEventListener("click", () => {
+    if (!validateBeforeAction()) return;
+    const parts = buildRequestParts();
+    if (!parts) return;
+    window.open(parts.whatsappUrl, "_blank", "noopener,noreferrer");
+    setFormFeedback(
+      "Abrimos WhatsApp con su solicitud lista. Si no se abrió, use estos accesos directos:",
+      {
+        links: [
+          { label: "Abrir WhatsApp de nuevo", href: parts.whatsappUrl, external: true },
+          { label: "Enviar por Gmail web", href: parts.gmailUrl, external: true },
+          { label: "Copiar texto", onClick: handleCopySummary }
+        ]
+      }
+    );
+    announce("Abriendo WhatsApp con la solicitud de coordinación lista.");
   });
+
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!validateBeforeAction()) return;
+    const parts = buildRequestParts();
+    if (!parts) return;
+
+    window.location.href = parts.mailtoUrl;
+    setFormFeedback(
+      "Intentamos abrir su aplicación de correo. El mensaje aún no se envía hasta que presione Enviar; si no se abrió, use Gmail web, WhatsApp o copie el texto:",
+      {
+        links: [
+          { label: "Abrir en Gmail web", href: parts.gmailUrl, external: true },
+          { label: "Enviar por WhatsApp", href: parts.whatsappUrl, external: true },
+          { label: "Copiar texto", onClick: handleCopySummary }
+        ]
+      }
+    );
+    announce("Intentando abrir el borrador de correo para administracion@neurosafemx.com.");
+  });
+
+  copyRequestBtn?.addEventListener("click", handleCopySummary);
 }
 
 /* ==========================================================================
